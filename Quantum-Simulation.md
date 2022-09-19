@@ -1,3 +1,4 @@
+\usepackage{amsmath}
 This page contains all the info about the various quantum simulation projects.
 
 # Review of Trotterization
@@ -13,89 +14,148 @@ Especially in the NISQ era, when the main concern of the algorithm is the exact 
 ## The Suzuki-Trotter formulas
 
 When performing quantum simulation one wants to implement the unitary time evolution of Hamiltonian $H$:
+
 $$
 \begin{align}
     U(t) = \exp(-iHt)
 \end{align}
 $$
+
 up to an adjustable error $\epsilon$.  One way how to come up with an efficient implementation of this unitary is by using Suzuki-Trotter decomposition.
 
 Any Hamiltonian can be expressed as a sum of terms:
+
 $$
 \begin{equation*}
     H = \sum_{i = 1}^M H_i
 \end{equation*}
 $$
+
 Here each term $H_i$ may consist of multiple commuting summands, but different $H_i$ do not commute with themselves. 
 To minimize the error associated with Suzuki-Trotter decomposition, the time evolution can be split into $r$ steps such that $t =r \delta$:
+
 $$
 \begin{equation*}
     U(t) = (\exp(-iH\delta))^r = U(\delta)^r
 \end{equation*}
+$$
+
 Now the full evolution can be approximated with Suzuki-Trotter formulas, where the first order formula is given by:
+
+$$
 \begin{equation*}
         \mathcal{V}(\delta) = \prod_{i = 1}^M \exp(-iH_i \delta)
 \end{equation*}
 $$
+
 which has an associated error:
+
 $$
 \begin{equation*}
     \epsilon = \norm{U(t) - \mathcal{V}(t)} \le \norm{U(\delta)^r - \mathcal{V}(\delta)^r} \le r\norm{U(\delta) - \mathcal{V}(\delta)} = \mathcal{O}(r\delta^2) = \mathcal{O}(t^2/r)
 \end{equation*}
+$$
+
 A higher precission can be obtained by using higher order Trotter formulae. The second order Trotter formula is given by:
+
+$$
 \begin{equation*}
     \mathcal{V}_2(\delta) = \prod_{i = 1}^M \exp(-iH_i\delta/2)\prod_{i = M}^1\exp(-iH_i\delta/2)
 \end{equation*}
+$$
+
 which has first corrections of the form $\mathcal{O}(\delta^3)$ and the higher $2k$ order formulae are constucted as:
+
+$$
 \begin{equation*}
     \mathcal{V}_{2k}(\delta) = \mathcal{V}_{2k-2}(a_k\delta)^2 \mathcal{V}_{2k-2}((1-4a_k)\delta) \mathcal{V}_{2k-2}(a_k\delta)^2
 \end{equation*}
+$$
+
 where $a_k = 1/(4-4^{1/(2k-1)})$ and the $2k$-order formula satisfies:
+
+$$
 \begin{equation*}
     \mathcal{V}_{2k}(\delta) = U(\delta) + \mathcal{O}(\delta^{2k+1})
 \end{equation*}
 $$
 
 ## The intrinsic Trotter errors
+
 The analytic Trotter errors have been well researched. In \cite{Childs2021} they show that for the first order Trotter formulae, the tight commutator error bound is given by:
+
+$$
 \begin{equation*}
-    \norm{U(t)-\mathcal{V}(t)} \le \frac{t^2}{2}\sum_{i = 1}^{M}\norm{\sum_{j = i+1}^M \comm{H_i}{H_j}}
+    ||U(t)-\mathcal{V}(t)|| \le \frac{t^2}{2}\sum_{i = 1}^{M}||\sum_{j = i+1}^M [H_i,H_j]||
 \end{equation*}
+$$
+
 The proof of this can be constructed as follows. Assume that the Hamiltonian $H = A+B$ where $A$ and $B$ do not commute. The first order Trotter formula is given by $\mathcal{V}(t) = \exp(-iAt)\exp(-iBt)$. Now consider:
+
+$$
 \begin{align*}
-    i\partial_t \mathcal{V}(t)& = (A\exp(-iAt)\exp(-iBt)+ \exp(-iAt)B\exp(-iBt)) \\&= (A+B)\exp(-iAt)\exp(-iBt) +\comm{\exp(-iAt)}{B}\exp(-iBt)
+    i\partial_t \mathcal{V}(t)& = (A\exp(-iAt)\exp(-iBt)+ \exp(-iAt)B\exp(-iBt)) \\&= (A+B)\exp(-iAt)\exp(-iBt) +[\exp(-iAt),B]\exp(-iBt)
 \end{align*}
+$$
+
 where $\mathcal{V}(0) = 1$. By using the variation of constants (Duhamel's principle):
+
+$$
 \begin{align*}
-    \mathcal{V}(t) &= U(t) -i\int_{0}^t \exp(-iH(t-s))\comm{\exp(-iAt)}{B}\exp(-iBt) ds
+    \mathcal{V}(t) &= U(t) -i\int_{0}^t \exp(-iH(t-s))[\exp(-iAt),B]\exp(-iBt) ds
 \end{align*}
+$$
+
 and the error can be bounded as:
+
+$$
 \begin{equation*}
-    \norm{U(t)-\mathcal{V}(t)} \le \int_{0}^t \norm{\comm{\exp(-iAs)}{B}} ds
+    \norm{U(t)-\mathcal{V}(t)} \le \int_{0}^t \norm{[\exp(-iAs), B]} ds
 \end{equation*}
-To evaluate the commutator introduce $G(t) = \comm{\exp(-iAt)}{B}\exp(iAt)$ such that:
+$$
+
+To evaluate the commutator introduce $G(t) = [\exp(-iAt),B]\exp(iAt)$ such that:
+
+$$
 \begin{align*}
-   i\partial_t G(t) &= \exp(-iAt)\comm{A}{B}\exp(iAt) \\
-  \norm{\comm{\exp(-iAt)}{B}} &= \norm{G(t)} \le \norm{\comm{A}{B}}t
+   i\partial_t G(t) &= \exp(-iAt)[A, B]\exp(iAt) \\
+  \norm{\comm[\exp(-iAt),B]} &= \norm{G(t)} \le \norm{[A,B]}t
 \end{align*}
+$$
+
 and thus:
+
+$$
 \begin{equation*}
-    \norm{U(t)-\mathcal{V}(t)} \le \frac{t^2}{2}\norm{\comm{A}{B}}
+    \norm{U(t)-\mathcal{V}(t)} \le \frac{t^2}{2}\norm{[A,B]}
 \end{equation*}
+$$
+
 To generalize it to a Hamiltonian of $M$ summands $H = \sum_{i=1}^M H_i$ we make use of the triangle inequality:
+
+$$
 \begin{align*}
     &\norm{U(t)-\mathcal{V}(t)} = \norm{\exp(-i\sum_{i=1}^M H_i)-\prod_{i=1}^M \exp(-iH_it)}\\
     &\le \sum_{j=1}^M\norm{(\prod_{l = 1}^{j-1}\exp(-itH_l))\exp(-it\sum_{i=j}^MH_i)-(\prod_{l = 1}^{j}\exp(-itH_l))\exp(-it\sum_{i=j+1}^MH_j)}\\
-    &\le \frac{t^2}{2} \sum_{j=1}^M \norm{\comm{\sum_{i=j+1}^M H_i}{H_j}}
+    &\le \frac{t^2}{2} \sum_{j=1}^M \norm{[\sum_{i=j+1}^M H_i,H_j]}
 \end{align*}
+$$
+
 Similarly, the errors can be bounded for higher order Trotter formulas using nested commutators \cite{Childs2021}. In their paper they showed that for a general p-order Trotter formula, the additive error can be bounded as:
+
+$$
 \begin{equation*}
     \norm{U(t)-\mathcal{V}_p(t)} = \mathcal{O}(\alpha_{comm} t^{p+1})
 \end{equation*}
+$$
+
 where $\alpha_{comm}$ is the sum of the nested commutators:
+
+$$
 \begin{equation*}
-    \alpha_{comm} = \sum_{\gamma_1, \gamma_2, \dots , \gamma_{p+1} = 1}^\Gamma \norm{\comm{H_{\gamma_{p+1}}}{\dots \comm{H_{\gamma_2}}{H_{\gamma_1}}}}
+    \alpha_{comm} = \sum_{\gamma_1, \gamma_2, \dots , \gamma_{p+1} = 1}^\Gamma \norm{[H_{\gamma_{p+1}},\dots [H_{\gamma_2},H_{\gamma_1}}]]
 \end{equation*}
+$$
 
 \subsection{The actual tightness of the bounds}
 
