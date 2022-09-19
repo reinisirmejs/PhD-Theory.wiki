@@ -1,0 +1,1 @@
+Here I will shortly review the theory of each of the projects that I am working on in my PhD. These pages will serve as a convenient way to remember and look up the material learned. 
